@@ -1,0 +1,4601 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+>
+
+<title>
+Significant Figures Practice Calculator
+</title>
+
+
+<style>
+
+:root {
+    --blue: #2563eb;
+    --blue-light: #dbeafe;
+
+    --green: #15803d;
+    --green-light: #dcfce7;
+
+    --red: #b91c1c;
+    --red-light: #fee2e2;
+
+    --gray: #6b7280;
+    --light-gray: #e5e7eb;
+    --very-light-gray: #f9fafb;
+    --dark: #111827;
+}
+
+
+* {
+    box-sizing: border-box;
+}
+
+
+body {
+    margin: 0;
+    padding: 30px 20px;
+
+    font-family:
+        Arial,
+        Helvetica,
+        sans-serif;
+
+    background: #f3f4f6;
+
+    color: var(--dark);
+}
+
+
+.container {
+    max-width: 900px;
+    margin: 0 auto;
+
+    background: white;
+
+    border-radius: 14px;
+
+    padding: 28px;
+
+    box-shadow:
+        0 4px 18px
+        rgba(0,0,0,0.08);
+}
+
+
+h1 {
+    margin-top: 0;
+
+    font-size: 28px;
+}
+
+
+.instructions {
+    line-height: 1.5;
+
+    margin-bottom: 25px;
+}
+
+
+.setup-box {
+    padding: 20px;
+
+    border:
+        1px solid
+        var(--light-gray);
+
+    border-radius: 10px;
+
+    background:
+        var(--very-light-gray);
+
+    margin-bottom: 26px;
+}
+
+
+.setup-grid {
+    display: grid;
+
+    grid-template-columns:
+        1fr 120px 1fr;
+
+    gap: 15px;
+
+    align-items: end;
+}
+
+
+.setup-field label {
+    display: block;
+
+    font-weight: bold;
+
+    margin-bottom: 7px;
+}
+
+
+.setup-field input,
+.setup-field select {
+    width: 100%;
+
+    padding: 10px 12px;
+
+    font-size: 20px;
+
+    border:
+        2px solid
+        #9ca3af;
+
+    border-radius: 8px;
+}
+
+
+.setup-field input:focus,
+.setup-field select:focus {
+    outline: none;
+
+    border-color:
+        var(--blue);
+}
+
+
+.start-row {
+    margin-top: 18px;
+
+    text-align: center;
+}
+
+
+/* ========================================================= */
+/* PROGRESS */
+/* ========================================================= */
+
+
+.progress {
+    display: flex;
+
+    gap: 8px;
+
+    margin-bottom: 25px;
+}
+
+
+.progress-box {
+    flex: 1;
+
+    padding: 8px;
+
+    text-align: center;
+
+    border-radius: 6px;
+
+    background:
+        #e5e7eb;
+
+    font-size: 14px;
+}
+
+
+.progress-box.active {
+    background:
+        var(--blue-light);
+
+    color:
+        #1e40af;
+
+    font-weight: bold;
+}
+
+
+.progress-box.done {
+    background:
+        var(--green-light);
+
+    color:
+        var(--green);
+
+    font-weight: bold;
+}
+
+
+/* ========================================================= */
+/* STAGES */
+/* ========================================================= */
+
+
+.stage {
+    margin-top: 26px;
+
+    padding-top: 22px;
+
+    border-top:
+        1px solid
+        var(--light-gray);
+}
+
+
+.stage-title {
+    font-weight: bold;
+
+    font-size: 18px;
+
+    margin-bottom: 12px;
+}
+
+
+.hidden {
+    display: none;
+}
+
+
+/* ========================================================= */
+/* NUMBER DISPLAY */
+/* ========================================================= */
+
+
+.problem-display {
+    margin: 25px auto;
+
+    width: fit-content;
+
+    max-width: 100%;
+}
+
+
+.number-line {
+    display: flex;
+
+    justify-content: center;
+
+    align-items: center;
+
+    gap: 1px;
+
+    font-family:
+        "Courier New",
+        monospace;
+
+    font-size: 34px;
+
+    min-height: 52px;
+}
+
+
+.operation-line {
+    text-align: center;
+
+    font-size: 30px;
+
+    font-weight: bold;
+
+    margin: 12px 0;
+}
+
+
+.operand-block {
+    margin: 15px 0;
+}
+
+
+.digit {
+    width: 42px;
+    height: 48px;
+
+    display: flex;
+
+    justify-content: center;
+
+    align-items: center;
+
+    border:
+        2px solid
+        transparent;
+
+    border-radius: 7px;
+
+    cursor: pointer;
+
+    user-select: none;
+
+    transition:
+        background 0.15s,
+        border 0.15s;
+}
+
+
+.digit:hover:not(.locked) {
+    background:
+        var(--blue-light);
+
+    border-color:
+        var(--blue);
+}
+
+
+.digit.selected {
+    background:
+        var(--blue-light);
+
+    border-color:
+        var(--blue);
+}
+
+
+.digit.correct {
+    background:
+        var(--green-light);
+
+    border-color:
+        var(--green);
+}
+
+
+.digit.wrong {
+    background:
+        var(--red-light);
+
+    border-color:
+        var(--red);
+}
+
+
+.digit.locked {
+    cursor: default;
+}
+
+
+.decimal {
+    width: 18px;
+    height: 48px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+}
+
+
+.sig-counter {
+    text-align: center;
+
+    margin-top: 6px;
+
+    color:
+        var(--gray);
+
+    font-weight: bold;
+}
+
+
+/* ========================================================= */
+/* FEEDBACK */
+/* ========================================================= */
+
+
+.feedback {
+    min-height: 26px;
+
+    margin-top: 12px;
+
+    font-weight: bold;
+}
+
+
+.correct-feedback {
+    color:
+        var(--green);
+}
+
+
+.wrong-feedback {
+    color:
+        var(--red);
+}
+
+
+/* ========================================================= */
+/* BUTTONS */
+/* ========================================================= */
+
+
+button {
+    border: none;
+
+    border-radius: 8px;
+
+    padding: 11px 18px;
+
+    font-size: 16px;
+
+    cursor: pointer;
+}
+
+
+.primary-button {
+    background:
+        var(--blue);
+
+    color: white;
+}
+
+
+.secondary-button {
+    background:
+        #374151;
+
+    color: white;
+}
+
+
+.check-row {
+    margin-top: 18px;
+
+    text-align: center;
+}
+
+
+.button-row {
+    margin-top: 22px;
+
+    display: flex;
+
+    gap: 10px;
+
+    flex-wrap: wrap;
+}
+
+
+/* ========================================================= */
+/* ANSWER */
+/* ========================================================= */
+
+
+.answer-entry {
+    margin-top: 20px;
+}
+
+
+.answer-entry input {
+    font-size: 22px;
+
+    padding: 10px 12px;
+
+    width: 230px;
+
+    border-radius: 8px;
+
+    border:
+        2px solid
+        #9ca3af;
+}
+
+
+.answer-entry input:focus {
+    outline: none;
+
+    border-color:
+        var(--blue);
+}
+
+
+.result-message {
+    margin-top: 14px;
+
+    font-size: 18px;
+
+    font-weight: bold;
+}
+
+
+.final-correct {
+    color:
+        var(--green);
+}
+
+
+.final-wrong {
+    color:
+        var(--red);
+}
+
+
+.explanation {
+    margin-top: 18px;
+
+    background:
+        var(--very-light-gray);
+
+    padding: 14px;
+
+    border-radius: 8px;
+
+    line-height: 1.5;
+}
+
+
+/* ========================================================= */
+/* MOBILE */
+/* ========================================================= */
+
+
+@media (max-width: 650px) {
+
+    .container {
+        padding: 18px;
+    }
+
+
+    .setup-grid {
+        grid-template-columns: 1fr;
+    }
+
+
+    .number-line {
+        font-size: 25px;
+    }
+
+
+    .digit {
+        width: 31px;
+        height: 40px;
+    }
+
+
+    .decimal {
+        width: 13px;
+        height: 40px;
+    }
+
+}
+
+</style>
+
+</head>
+
+
+<body>
+
+
+<div class="container">
+
+
+<h1>
+Significant Figures Practice Calculator
+</h1>
+
+
+<div class="instructions">
+
+Enter two measured values exactly as they are written,
+choose the mathematical operation, and then work through
+the significant-figure analysis before entering the final answer.
+
+</div>
+
+
+
+<!-- ====================================================== -->
+<!-- USER INPUT -->
+<!-- ====================================================== -->
+
+
+<div
+    id="setupBox"
+    class="setup-box"
+>
+
+
+    <div class="setup-grid">
+
+
+        <div class="setup-field">
+
+            <label for="value1Input">
+                First measurement
+            </label>
+
+            <input
+                type="text"
+                id="value1Input"
+                placeholder="Example: 0.00450"
+                autocomplete="off"
+            >
+
+        </div>
+
+
+
+        <div class="setup-field">
+
+            <label for="operationInput">
+                Operation
+            </label>
+
+            <select id="operationInput">
+
+                <option value="+">
+                    +
+                </option>
+
+                <option value="-">
+                    −
+                </option>
+
+                <option value="*">
+                    ×
+                </option>
+
+                <option value="/">
+                    ÷
+                </option>
+
+            </select>
+
+        </div>
+
+
+
+        <div class="setup-field">
+
+            <label for="value2Input">
+                Second measurement
+            </label>
+
+            <input
+                type="text"
+                id="value2Input"
+                placeholder="Example: 12.30"
+                autocomplete="off"
+            >
+
+        </div>
+
+
+    </div>
+
+
+    <div class="start-row">
+
+        <button
+            type="button"
+            id="startButton"
+            class="primary-button"
+        >
+
+            Start Problem
+
+        </button>
+
+    </div>
+
+
+    <div
+        id="setupFeedback"
+        class="feedback"
+    ></div>
+
+
+</div>
+
+
+
+<!-- ====================================================== -->
+<!-- PRACTICE AREA -->
+<!-- ====================================================== -->
+
+
+<div
+    id="practiceArea"
+    class="hidden"
+>
+
+
+    <div class="progress">
+
+        <div
+            id="progress1"
+            class="progress-box active"
+        >
+            1. Analyze Inputs
+        </div>
+
+        <div
+            id="progress2"
+            class="progress-box"
+        >
+            2. Analyze Result
+        </div>
+
+        <div
+            id="progress3"
+            class="progress-box"
+        >
+            3. Round Answer
+        </div>
+
+    </div>
+
+
+
+    <!-- ================================================== -->
+    <!-- STEP 1 -->
+    <!-- ================================================== -->
+
+
+    <div id="stage1">
+
+
+        <div
+            id="stage1Title"
+            class="stage-title"
+        ></div>
+
+
+        <p id="stage1Instructions"></p>
+
+
+        <div
+            id="problemArea"
+            class="problem-display"
+        ></div>
+
+
+        <div
+            id="inputCheckRow"
+            class="check-row"
+        >
+
+            <button
+                type="button"
+                id="checkInputsButton"
+                class="primary-button"
+            >
+
+                Check Significant Figures
+
+            </button>
+
+        </div>
+
+
+        <div
+            id="stage1Feedback"
+            class="feedback"
+        ></div>
+
+
+    </div>
+
+
+
+    <!-- ================================================== -->
+    <!-- STEP 2 -->
+    <!-- ================================================== -->
+
+
+    <div
+        id="stage2"
+        class="stage hidden"
+    >
+
+
+        <div
+            id="stage2Title"
+            class="stage-title"
+        ></div>
+
+
+        <p id="stage2Instructions"></p>
+
+
+        <div
+            id="resultArea"
+            class="problem-display"
+        ></div>
+
+
+        <div
+            id="resultCounter"
+            class="sig-counter hidden"
+        ></div>
+
+
+        <div
+            id="resultCheckRow"
+            class="check-row hidden"
+        >
+
+            <button
+                type="button"
+                id="checkResultButton"
+                class="primary-button"
+            >
+
+                Check Significant Figures
+
+            </button>
+
+        </div>
+
+
+        <div
+            id="stage2Feedback"
+            class="feedback"
+        ></div>
+
+
+    </div>
+
+
+
+    <!-- ================================================== -->
+    <!-- STEP 3 -->
+    <!-- ================================================== -->
+
+
+    <div
+        id="stage3"
+        class="stage hidden"
+    >
+
+
+        <div class="stage-title">
+
+            Step 3:
+            Enter the correctly rounded answer.
+
+        </div>
+
+
+        <div class="answer-entry">
+
+            <label for="answerInput">
+
+                <strong>
+                    Rounded answer:
+                </strong>
+
+            </label>
+
+            <br><br>
+
+
+            <input
+                type="text"
+                id="answerInput"
+                autocomplete="off"
+            >
+
+
+            <button
+                type="button"
+                id="checkAnswerButton"
+                class="primary-button"
+            >
+
+                Check Answer
+
+            </button>
+
+        </div>
+
+
+        <div
+            id="finalFeedback"
+            class="result-message"
+        ></div>
+
+
+        <div
+            id="explanation"
+            class="explanation hidden"
+        ></div>
+
+
+    </div>
+
+
+
+    <div class="button-row">
+
+        <button
+            type="button"
+            id="newValuesButton"
+            class="secondary-button"
+        >
+
+            Enter New Values
+
+        </button>
+
+    </div>
+
+
+</div>
+
+
+
+<script>
+
+
+/* ========================================================= */
+/* GLOBAL STATE */
+/* ========================================================= */
+
+
+let problem = null;
+
+
+let input1Selected =
+    new Set();
+
+
+let input2Selected =
+    new Set();
+
+
+let resultSelected =
+    new Set();
+
+
+let operand1Correct =
+    false;
+
+
+let operand2Correct =
+    false;
+
+
+/* ========================================================= */
+/* VALIDATE USER NUMBER */
+/*
+Ordinary decimal notation only.
+
+Examples accepted:
+
+12
+12.0
+0.00450
+5600
+.00450
+
+Scientific notation is excluded because
+the clickable exponent would require a
+different significant-figure interface.
+*/
+/* ========================================================= */
+
+
+function isValidMeasurement(text) {
+
+
+    const cleaned =
+        text.trim();
+
+
+    return /^[-+]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(
+        cleaned
+    );
+
+}
+
+
+
+/* ========================================================= */
+/* NORMALIZE DISPLAY */
+/*
+Preserve all meaningful typed zeros.
+
+Only:
+
++ sign removed
+.45 changed to 0.45
+*/
+/* ========================================================= */
+
+
+function normalizeMeasurement(
+    text
+) {
+
+
+    let value =
+        text.trim();
+
+
+    if (
+        value.startsWith("+")
+    ) {
+
+        value =
+            value.slice(1);
+
+    }
+
+
+    if (
+        value.startsWith(".")
+    ) {
+
+        value =
+            "0" + value;
+
+    }
+
+
+    if (
+        value.startsWith("-.")
+
+    ) {
+
+        value =
+            "-0" +
+            value.slice(1);
+
+    }
+
+
+    return value;
+
+}
+
+
+
+/* ========================================================= */
+/* SIGNIFICANT DIGIT INDEXES */
+/*
+Rules:
+
+All nonzero digits significant.
+
+Leading zeros not significant.
+
+Captive zeros significant.
+
+Trailing zeros after decimal significant.
+
+Trailing zeros in whole number without
+decimal are not significant.
+*/
+/* ========================================================= */
+
+
+function getSignificantDigitIndexes(
+    display
+) {
+
+
+    const text =
+        String(display);
+
+
+    const hasDecimal =
+        text.includes(".");
+
+
+    const digitPositions =
+        [];
+
+
+    for (
+        let i = 0;
+        i < text.length;
+        i++
+    ) {
+
+        if (
+            /[0-9]/.test(
+                text[i]
+            )
+        ) {
+
+            digitPositions.push(i);
+
+        }
+
+    }
+
+
+    let firstNonzero =
+        -1;
+
+
+    for (
+        let i = 0;
+        i < digitPositions.length;
+        i++
+    ) {
+
+        if (
+            text[
+                digitPositions[i]
+            ] !== "0"
+        ) {
+
+            firstNonzero =
+                i;
+
+            break;
+
+        }
+
+    }
+
+
+    if (
+        firstNonzero === -1
+    ) {
+
+        return [];
+
+    }
+
+
+    let lastSignificant;
+
+
+    if (
+        hasDecimal
+    ) {
+
+        lastSignificant =
+            digitPositions.length - 1;
+
+    }
+
+
+    else {
+
+        lastSignificant =
+            digitPositions.length - 1;
+
+
+        while (
+
+            lastSignificant >
+            firstNonzero
+
+            &&
+
+            text[
+                digitPositions[
+                    lastSignificant
+                ]
+            ] === "0"
+
+        ) {
+
+            lastSignificant--;
+
+        }
+
+    }
+
+
+    const result =
+        [];
+
+
+    for (
+
+        let i =
+            firstNonzero;
+
+        i <=
+            lastSignificant;
+
+        i++
+
+    ) {
+
+        result.push(
+            digitPositions[i]
+        );
+
+    }
+
+
+    return result;
+
+}
+
+
+
+/* ========================================================= */
+/* COUNT SIG FIGS */
+/* ========================================================= */
+
+
+function countSignificantFigures(
+    display
+) {
+
+    return getSignificantDigitIndexes(
+        display
+    ).length;
+
+}
+
+
+
+/* ========================================================= */
+/* LAST SIGNIFICANT PLACE */
+/*
+Place values:
+
+ 3 = thousands
+ 2 = hundreds
+ 1 = tens
+ 0 = ones
+-1 = tenths
+-2 = hundredths
+*/
+/* ========================================================= */
+
+
+function getLastSignificantPlace(
+    display
+) {
+
+
+    const sigIndexes =
+        getSignificantDigitIndexes(
+            display
+        );
+
+
+    if (
+        sigIndexes.length === 0
+    ) {
+
+        return null;
+
+    }
+
+
+    const finalIndex =
+
+        sigIndexes[
+            sigIndexes.length - 1
+        ];
+
+
+    const decimalIndex =
+        display.indexOf(".");
+
+
+    if (
+        decimalIndex === -1
+    ) {
+
+
+        let digitsAfter =
+            0;
+
+
+        for (
+            let i =
+                finalIndex + 1;
+
+            i < display.length;
+
+            i++
+        ) {
+
+            if (
+                /[0-9]/.test(
+                    display[i]
+                )
+            ) {
+
+                digitsAfter++;
+
+            }
+
+        }
+
+
+        return digitsAfter;
+
+    }
+
+
+    if (
+        finalIndex <
+        decimalIndex
+    ) {
+
+
+        let digitsBetween =
+            0;
+
+
+        for (
+            let i =
+                finalIndex + 1;
+
+            i <
+                decimalIndex;
+
+            i++
+        ) {
+
+            if (
+                /[0-9]/.test(
+                    display[i]
+                )
+            ) {
+
+                digitsBetween++;
+
+            }
+
+        }
+
+
+        return digitsBetween;
+
+    }
+
+
+    let decimalDigits =
+        0;
+
+
+    for (
+        let i =
+            decimalIndex + 1;
+
+        i <= finalIndex;
+
+        i++
+    ) {
+
+        if (
+            /[0-9]/.test(
+                display[i]
+            )
+        ) {
+
+            decimalDigits++;
+
+        }
+
+    }
+
+
+    return -decimalDigits;
+
+}
+
+
+
+/* ========================================================= */
+/* ROUND TO PLACE */
+/* ========================================================= */
+
+
+function roundToPlace(
+    value,
+    place
+) {
+
+
+    const factor =
+        Math.pow(
+            10,
+            place
+        );
+
+
+    return (
+
+        Math.round(
+            value / factor
+        )
+
+        *
+
+        factor
+
+    );
+
+}
+
+
+
+/* ========================================================= */
+/* SCIENTIFIC NOTATION EXPANSION */
+/* ========================================================= */
+
+
+function expandScientificNotation(
+    text
+) {
+
+
+    text =
+        String(text);
+
+
+    if (
+        !/e/i.test(text)
+    ) {
+
+        return text;
+
+    }
+
+
+    const parts =
+        text
+            .toLowerCase()
+            .split("e");
+
+
+    const mantissa =
+        parts[0];
+
+
+    const exponent =
+        Number(
+            parts[1]
+        );
+
+
+    const negative =
+        mantissa.startsWith("-");
+
+
+    const unsigned =
+
+        negative
+
+        ? mantissa.slice(1)
+
+        : mantissa;
+
+
+    const pieces =
+        unsigned.split(".");
+
+
+    const integerPart =
+        pieces[0];
+
+
+    const fractionPart =
+
+        pieces.length > 1
+
+        ? pieces[1]
+
+        : "";
+
+
+    const digits =
+
+        integerPart +
+        fractionPart;
+
+
+    const newPosition =
+
+        integerPart.length +
+        exponent;
+
+
+    let result;
+
+
+    if (
+        newPosition <= 0
+    ) {
+
+        result =
+
+            "0." +
+
+            "0".repeat(
+                -newPosition
+            )
+
+            +
+
+            digits;
+
+    }
+
+
+    else if (
+        newPosition >=
+        digits.length
+    ) {
+
+        result =
+
+            digits +
+
+            "0".repeat(
+
+                newPosition -
+                digits.length
+
+            );
+
+    }
+
+
+    else {
+
+        result =
+
+            digits.slice(
+                0,
+                newPosition
+            )
+
+            +
+
+            "."
+
+            +
+
+            digits.slice(
+                newPosition
+            );
+
+    }
+
+
+    if (
+        negative
+    ) {
+
+        result =
+            "-" + result;
+
+    }
+
+
+    return result;
+
+}
+
+
+
+/* ========================================================= */
+/* FORMAT UNROUNDED VALUE */
+/* ========================================================= */
+
+
+function formatUnrounded(
+    value
+) {
+
+
+    const precision =
+        value.toPrecision(12);
+
+
+    return expandScientificNotation(
+        precision
+    );
+
+}
+
+
+
+/* ========================================================= */
+/* FORMAT MULT/DIV TO SIG FIGS */
+/* ========================================================= */
+
+
+function formatToSigFigs(
+    value,
+    sigFigs
+) {
+
+
+    const precision =
+        value.toPrecision(
+            sigFigs
+        );
+
+
+    return expandScientificNotation(
+        precision
+    );
+
+}
+
+
+
+/* ========================================================= */
+/* FORMAT ADD/SUB ANSWER */
+/* ========================================================= */
+
+
+function formatAddSubAnswer(
+    value,
+    place
+) {
+
+
+    const rounded =
+        roundToPlace(
+            value,
+            place
+        );
+
+
+    if (
+        place < 0
+    ) {
+
+        return rounded.toFixed(
+            -place
+        );
+
+    }
+
+
+    return String(
+        Math.round(
+            rounded
+        )
+    );
+
+}
+
+
+
+/* ========================================================= */
+/* GET REQUIRED RESULT INDEXES FOR MULT/DIV */
+/* ========================================================= */
+
+
+function getRequiredResultIndexes(
+    display,
+    count
+) {
+
+
+    const positions =
+        [];
+
+
+    for (
+        let i = 0;
+        i < display.length;
+        i++
+    ) {
+
+        if (
+            /[0-9]/.test(
+                display[i]
+            )
+        ) {
+
+            positions.push(i);
+
+        }
+
+    }
+
+
+    let firstNonzero =
+        -1;
+
+
+    for (
+        let i = 0;
+        i < positions.length;
+        i++
+    ) {
+
+        if (
+            display[
+                positions[i]
+            ] !== "0"
+        ) {
+
+            firstNonzero =
+                i;
+
+            break;
+
+        }
+
+    }
+
+
+    const required =
+        [];
+
+
+    if (
+        firstNonzero === -1
+    ) {
+
+        return required;
+
+    }
+
+
+    for (
+
+        let i =
+            firstNonzero;
+
+        i <
+            positions.length;
+
+        i++
+
+    ) {
+
+        required.push(
+            positions[i]
+        );
+
+
+        if (
+            required.length ===
+            count
+        ) {
+
+            break;
+
+        }
+
+    }
+
+
+    return required;
+
+}
+
+
+
+/* ========================================================= */
+/* START USER PROBLEM */
+/* ========================================================= */
+
+
+function startProblem() {
+
+
+    const raw1 =
+
+        document.getElementById(
+            "value1Input"
+        ).value;
+
+
+    const raw2 =
+
+        document.getElementById(
+            "value2Input"
+        ).value;
+
+
+    const operation =
+
+        document.getElementById(
+            "operationInput"
+        ).value;
+
+
+    if (
+
+        !isValidMeasurement(
+            raw1
+        )
+
+        ||
+
+        !isValidMeasurement(
+            raw2
+        )
+
+    ) {
+
+        showSetupError(
+
+            "Enter both measurements using ordinary decimal notation, such as 12.30, 5600, or 0.00450."
+
+        );
+
+
+        return;
+
+    }
+
+
+    const display1 =
+        normalizeMeasurement(
+            raw1
+        );
+
+
+    const display2 =
+        normalizeMeasurement(
+            raw2
+        );
+
+
+    const value1 =
+        Number(display1);
+
+
+    const value2 =
+        Number(display2);
+
+
+    if (
+        value1 === 0 ||
+        value2 === 0
+    ) {
+
+        showSetupError(
+
+            "For this practice tool, enter nonzero measured values."
+
+        );
+
+
+        return;
+
+    }
+
+
+    if (
+        operation === "/"
+        &&
+        value2 === 0
+    ) {
+
+        showSetupError(
+
+            "The divisor cannot be zero."
+
+        );
+
+
+        return;
+
+    }
+
+
+    const first = {
+
+        display:
+            display1,
+
+        value:
+            value1,
+
+        sigFigs:
+            countSignificantFigures(
+                display1
+            ),
+
+        lastSigPlace:
+            getLastSignificantPlace(
+                display1
+            )
+
+    };
+
+
+    const second = {
+
+        display:
+            display2,
+
+        value:
+            value2,
+
+        sigFigs:
+            countSignificantFigures(
+                display2
+            ),
+
+        lastSigPlace:
+            getLastSignificantPlace(
+                display2
+            )
+
+    };
+
+
+    let resultValue;
+
+
+    if (
+        operation === "+"
+    ) {
+
+        resultValue =
+            value1 +
+            value2;
+
+    }
+
+
+    else if (
+        operation === "-"
+    ) {
+
+        resultValue =
+            value1 -
+            value2;
+
+    }
+
+
+    else if (
+        operation === "*"
+    ) {
+
+        resultValue =
+            value1 *
+            value2;
+
+    }
+
+
+    else {
+
+        resultValue =
+            value1 /
+            value2;
+
+    }
+
+
+    const resultDisplay =
+        formatUnrounded(
+            resultValue
+        );
+
+
+    const operationType =
+
+        operation === "+"
+        ||
+        operation === "-"
+
+        ? "addsub"
+
+        : "multdiv";
+
+
+    let roundedAnswer;
+
+    let limitingPlace =
+        null;
+
+    let limitingSigFigs =
+        null;
+
+    let resultCorrectIndexes =
+        [];
+
+
+    if (
+        operationType ===
+        "addsub"
+    ) {
+
+
+        limitingPlace =
+
+            Math.max(
+
+                first.lastSigPlace,
+
+                second.lastSigPlace
+
+            );
+
+
+        roundedAnswer =
+
+            formatAddSubAnswer(
+
+                resultValue,
+
+                limitingPlace
+
+            );
+
+    }
+
+
+    else {
+
+
+        limitingSigFigs =
+
+            Math.min(
+
+                first.sigFigs,
+
+                second.sigFigs
+
+            );
+
+
+        roundedAnswer =
+
+            formatToSigFigs(
+
+                resultValue,
+
+                limitingSigFigs
+
+            );
+
+
+        resultCorrectIndexes =
+
+            getRequiredResultIndexes(
+
+                resultDisplay,
+
+                limitingSigFigs
+
+            );
+
+    }
+
+
+    problem = {
+
+        first:
+            first,
+
+        second:
+            second,
+
+        operation:
+            operation,
+
+        operationType:
+            operationType,
+
+        resultValue:
+            resultValue,
+
+        resultDisplay:
+            resultDisplay,
+
+        limitingPlace:
+            limitingPlace,
+
+        limitingSigFigs:
+            limitingSigFigs,
+
+        resultCorrectIndexes:
+            resultCorrectIndexes,
+
+        roundedAnswer:
+            roundedAnswer
+
+    };
+
+
+    input1Selected =
+        new Set();
+
+
+    input2Selected =
+        new Set();
+
+
+    resultSelected =
+        new Set();
+
+
+    operand1Correct =
+        false;
+
+
+    operand2Correct =
+        false;
+
+
+    resetPractice();
+
+
+    document.getElementById(
+        "setupFeedback"
+    ).textContent =
+        "";
+
+
+    document.getElementById(
+        "practiceArea"
+    ).classList.remove(
+        "hidden"
+    );
+
+
+    renderProblem();
+
+}
+
+
+
+/* ========================================================= */
+/* SETUP ERROR */
+/* ========================================================= */
+
+
+function showSetupError(
+    message
+) {
+
+
+    const feedback =
+        document.getElementById(
+            "setupFeedback"
+        );
+
+
+    feedback.textContent =
+        message;
+
+
+    feedback.className =
+        "feedback wrong-feedback";
+
+}
+
+
+
+/* ========================================================= */
+/* RESET PRACTICE */
+/* ========================================================= */
+
+
+function resetPractice() {
+
+
+    document.getElementById(
+        "stage1Feedback"
+    ).textContent =
+        "";
+
+
+    document.getElementById(
+        "stage2Feedback"
+    ).textContent =
+        "";
+
+
+    document.getElementById(
+        "finalFeedback"
+    ).textContent =
+        "";
+
+
+    document.getElementById(
+        "answerInput"
+    ).value =
+        "";
+
+
+    document.getElementById(
+        "stage2"
+    ).classList.add(
+        "hidden"
+    );
+
+
+    document.getElementById(
+        "stage3"
+    ).classList.add(
+        "hidden"
+    );
+
+
+    document.getElementById(
+        "explanation"
+    ).classList.add(
+        "hidden"
+    );
+
+
+    document.getElementById(
+        "progress1"
+    ).className =
+        "progress-box active";
+
+
+    document.getElementById(
+        "progress2"
+    ).className =
+        "progress-box";
+
+
+    document.getElementById(
+        "progress3"
+    ).className =
+        "progress-box";
+
+}
+
+
+
+/* ========================================================= */
+/* OPERATION SYMBOL */
+/* ========================================================= */
+
+
+function getOperationSymbol() {
+
+
+    if (
+        problem.operation === "*"
+    ) {
+
+        return "×";
+
+    }
+
+
+    if (
+        problem.operation === "/"
+    ) {
+
+        return "÷";
+
+    }
+
+
+    if (
+        problem.operation === "-"
+    ) {
+
+        return "−";
+
+    }
+
+
+    return "+";
+
+}
+
+
+
+/* ========================================================= */
+/* CREATE CLICKABLE NUMBER */
+/* ========================================================= */
+
+
+function createClickableNumber(
+    display,
+    type,
+    operandNumber = null
+) {
+
+
+    const line =
+        document.createElement(
+            "div"
+        );
+
+
+    line.className =
+        "number-line";
+
+
+    for (
+        let i = 0;
+        i < display.length;
+        i++
+    ) {
+
+
+        const character =
+            display[i];
+
+
+        if (
+            /[0-9]/.test(
+                character
+            )
+        ) {
+
+
+            const cell =
+                document.createElement(
+                    "div"
+                );
+
+
+            cell.className =
+                "digit";
+
+
+            cell.textContent =
+                character;
+
+
+            cell.dataset.index =
+                i;
+
+
+            if (
+                operandNumber !== null
+            ) {
+
+                cell.dataset.operand =
+                    operandNumber;
+
+            }
+
+
+            if (
+                type ===
+                "multInput"
+            ) {
+
+                cell.addEventListener(
+
+                    "click",
+
+                    handleMultiInputClick
+
+                );
+
+            }
+
+
+            else if (
+                type ===
+                "addInput"
+            ) {
+
+                cell.addEventListener(
+
+                    "click",
+
+                    handleAddInputClick
+
+                );
+
+            }
+
+
+            else if (
+                type ===
+                "resultMulti"
+            ) {
+
+                cell.addEventListener(
+
+                    "click",
+
+                    handleResultMultiClick
+
+                );
+
+            }
+
+
+            else if (
+                type ===
+                "resultAdd"
+            ) {
+
+                cell.addEventListener(
+
+                    "click",
+
+                    handleResultAddClick
+
+                );
+
+            }
+
+
+            line.appendChild(
+                cell
+            );
+
+        }
+
+
+        else if (
+            character === "."
+        ) {
+
+
+            const decimal =
+                document.createElement(
+                    "div"
+                );
+
+
+            decimal.className =
+                "decimal";
+
+
+            decimal.textContent =
+                ".";
+
+
+            line.appendChild(
+                decimal
+            );
+
+        }
+
+
+        else if (
+            character === "-"
+        ) {
+
+
+            const minus =
+                document.createElement(
+                    "div"
+                );
+
+
+            minus.className =
+                "decimal";
+
+
+            minus.textContent =
+                "−";
+
+
+            line.appendChild(
+                minus
+            );
+
+        }
+
+    }
+
+
+    return line;
+
+}
+
+
+
+/* ========================================================= */
+/* RENDER PROBLEM */
+/* ========================================================= */
+
+
+function renderProblem() {
+
+
+    const area =
+        document.getElementById(
+            "problemArea"
+        );
+
+
+    area.innerHTML =
+        "";
+
+
+    const type =
+
+        problem.operationType ===
+        "multdiv"
+
+        ? "multInput"
+
+        : "addInput";
+
+
+    const firstBlock =
+        document.createElement(
+            "div"
+        );
+
+
+    firstBlock.className =
+        "operand-block";
+
+
+    firstBlock.appendChild(
+
+        createClickableNumber(
+
+            problem.first.display,
+
+            type,
+
+            1
+
+        )
+
+    );
+
+
+    if (
+        problem.operationType ===
+        "multdiv"
+    ) {
+
+
+        const counter =
+            document.createElement(
+                "div"
+            );
+
+
+        counter.id =
+            "counter1";
+
+
+        counter.className =
+            "sig-counter";
+
+
+        counter.textContent =
+            "Selected significant figures: 0";
+
+
+        firstBlock.appendChild(
+            counter
+        );
+
+    }
+
+
+    area.appendChild(
+        firstBlock
+    );
+
+
+    const operation =
+        document.createElement(
+            "div"
+        );
+
+
+    operation.className =
+        "operation-line";
+
+
+    operation.textContent =
+        getOperationSymbol();
+
+
+    area.appendChild(
+        operation
+    );
+
+
+    const secondBlock =
+        document.createElement(
+            "div"
+        );
+
+
+    secondBlock.className =
+        "operand-block";
+
+
+    secondBlock.appendChild(
+
+        createClickableNumber(
+
+            problem.second.display,
+
+            type,
+
+            2
+
+        )
+
+    );
+
+
+    if (
+        problem.operationType ===
+        "multdiv"
+    ) {
+
+
+        const counter =
+            document.createElement(
+                "div"
+            );
+
+
+        counter.id =
+            "counter2";
+
+
+        counter.className =
+            "sig-counter";
+
+
+        counter.textContent =
+            "Selected significant figures: 0";
+
+
+        secondBlock.appendChild(
+            counter
+        );
+
+    }
+
+
+    area.appendChild(
+        secondBlock
+    );
+
+
+    configureStep1Text();
+
+}
+
+
+
+/* ========================================================= */
+/* STEP 1 TEXT */
+/* ========================================================= */
+
+
+function configureStep1Text() {
+
+
+    const title =
+        document.getElementById(
+            "stage1Title"
+        );
+
+
+    const instructions =
+        document.getElementById(
+            "stage1Instructions"
+        );
+
+
+    const button =
+        document.getElementById(
+            "checkInputsButton"
+        );
+
+
+    if (
+        problem.operationType ===
+        "multdiv"
+    ) {
+
+
+        title.textContent =
+
+            "Step 1: Select all significant figures in each measurement.";
+
+
+        instructions.textContent =
+
+            "Click every digit that is significant in each number. The counters will track how many you have selected.";
+
+
+        button.textContent =
+
+            "Check Significant Figures";
+
+    }
+
+
+    else {
+
+
+        title.textContent =
+
+            "Step 1: Select the last significant digit in each measurement.";
+
+
+        instructions.textContent =
+
+            "Click the digit representing the last significant figure in each number.";
+
+
+        button.textContent =
+
+            "Check Selections";
+
+    }
+
+}
+
+
+
+/* ========================================================= */
+/* MULT/DIV INPUT CLICK */
+/* ========================================================= */
+
+
+function handleMultiInputClick(
+    event
+) {
+
+
+    const cell =
+        event.currentTarget;
+
+
+    if (
+        cell.classList.contains(
+            "locked"
+        )
+    ) {
+
+        return;
+
+    }
+
+
+    const operand =
+        Number(
+            cell.dataset.operand
+        );
+
+
+    const index =
+        Number(
+            cell.dataset.index
+        );
+
+
+    const set =
+
+        operand === 1
+
+        ? input1Selected
+
+        : input2Selected;
+
+
+    if (
+        set.has(index)
+    ) {
+
+        set.delete(
+            index
+        );
+
+
+        cell.classList.remove(
+            "selected"
+        );
+
+    }
+
+
+    else {
+
+        set.add(
+            index
+        );
+
+
+        cell.classList.add(
+            "selected"
+        );
+
+    }
+
+
+    updateInputCounters();
+
+}
+
+
+
+/* ========================================================= */
+/* ADD/SUB INPUT CLICK */
+/* ========================================================= */
+
+
+function handleAddInputClick(
+    event
+) {
+
+
+    const cell =
+        event.currentTarget;
+
+
+    if (
+        cell.classList.contains(
+            "locked"
+        )
+    ) {
+
+        return;
+
+    }
+
+
+    const operand =
+        Number(
+            cell.dataset.operand
+        );
+
+
+    const index =
+        Number(
+            cell.dataset.index
+        );
+
+
+    document
+        .querySelectorAll(
+
+            '.digit[data-operand="' +
+            operand +
+            '"]'
+
+        )
+        .forEach(
+            digit => {
+
+                digit.classList.remove(
+                    "selected"
+                );
+
+            }
+        );
+
+
+    cell.classList.add(
+        "selected"
+    );
+
+
+    if (
+        operand === 1
+    ) {
+
+        input1Selected =
+            new Set([index]);
+
+    }
+
+
+    else {
+
+        input2Selected =
+            new Set([index]);
+
+    }
+
+}
+
+
+
+/* ========================================================= */
+/* COUNTERS */
+/* ========================================================= */
+
+
+function updateInputCounters() {
+
+
+    document.getElementById(
+        "counter1"
+    ).textContent =
+
+        "Selected significant figures: " +
+        input1Selected.size;
+
+
+    document.getElementById(
+        "counter2"
+    ).textContent =
+
+        "Selected significant figures: " +
+        input2Selected.size;
+
+}
+
+
+
+/* ========================================================= */
+/* SET MATCH */
+/* ========================================================= */
+
+
+function setsMatch(
+    selected,
+    correct
+) {
+
+
+    if (
+        selected.size !==
+        correct.length
+    ) {
+
+        return false;
+
+    }
+
+
+    for (
+        const value of selected
+    ) {
+
+        if (
+            !correct.includes(
+                value
+            )
+        ) {
+
+            return false;
+
+        }
+
+    }
+
+
+    return true;
+
+}
+
+
+
+/* ========================================================= */
+/* CHECK STEP 1 */
+/* ========================================================= */
+
+
+function checkInputSelections() {
+
+
+    if (
+        problem.operationType ===
+        "multdiv"
+    ) {
+
+        checkMultDivInputs();
+
+    }
+
+
+    else {
+
+        checkAddSubInputs();
+
+    }
+
+}
+
+
+
+/* ========================================================= */
+/* CHECK MULT/DIV INPUTS */
+/* ========================================================= */
+
+
+function checkMultDivInputs() {
+
+
+    const correct1 =
+
+        getSignificantDigitIndexes(
+            problem.first.display
+        );
+
+
+    const correct2 =
+
+        getSignificantDigitIndexes(
+            problem.second.display
+        );
+
+
+    const firstCorrect =
+
+        setsMatch(
+            input1Selected,
+            correct1
+        );
+
+
+    const secondCorrect =
+
+        setsMatch(
+            input2Selected,
+            correct2
+        );
+
+
+    if (
+        firstCorrect &&
+        secondCorrect
+    ) {
+
+
+        lockInputSelections();
+
+
+        document.getElementById(
+            "stage1Feedback"
+        ).textContent =
+
+            "Correct. The first measurement has " +
+
+            problem.first.sigFigs +
+
+            " significant figures and the second has " +
+
+            problem.second.sigFigs +
+
+            ".";
+
+
+        document.getElementById(
+            "stage1Feedback"
+        ).className =
+            "feedback correct-feedback";
+
+
+        revealResult();
+
+    }
+
+
+    else {
+
+
+        document.getElementById(
+            "stage1Feedback"
+        ).textContent =
+
+            "One or more significant-figure selections are incorrect. Recheck the rules for leading, captive, and trailing zeros.";
+
+
+        document.getElementById(
+            "stage1Feedback"
+        ).className =
+            "feedback wrong-feedback";
+
+    }
+
+}
+
+
+
+/* ========================================================= */
+/* CHECK ADD/SUB INPUTS */
+/* ========================================================= */
+
+
+function checkAddSubInputs() {
+
+
+    const correct1 =
+        getSignificantDigitIndexes(
+            problem.first.display
+        );
+
+
+    const correct2 =
+        getSignificantDigitIndexes(
+            problem.second.display
+        );
+
+
+    const final1 =
+
+        correct1[
+            correct1.length - 1
+        ];
+
+
+    const final2 =
+
+        correct2[
+            correct2.length - 1
+        ];
+
+
+    const firstCorrect =
+
+        input1Selected.size === 1
+
+        &&
+
+        input1Selected.has(
+            final1
+        );
+
+
+    const secondCorrect =
+
+        input2Selected.size === 1
+
+        &&
+
+        input2Selected.has(
+            final2
+        );
+
+
+    if (
+        firstCorrect &&
+        secondCorrect
+    ) {
+
+
+        lockInputSelections();
+
+
+        document.getElementById(
+            "stage1Feedback"
+        ).textContent =
+
+            "Correct. Both last significant digits have been identified.";
+
+
+        document.getElementById(
+            "stage1Feedback"
+        ).className =
+            "feedback correct-feedback";
+
+
+        revealResult();
+
+    }
+
+
+    else {
+
+
+        document.getElementById(
+            "stage1Feedback"
+        ).textContent =
+
+            "One or both selections are incorrect. Select the last significant digit in each measurement.";
+
+
+        document.getElementById(
+            "stage1Feedback"
+        ).className =
+            "feedback wrong-feedback";
+
+    }
+
+}
+
+
+
+/* ========================================================= */
+/* LOCK INPUTS */
+/* ========================================================= */
+
+
+function lockInputSelections() {
+
+
+    document
+        .querySelectorAll(
+            "#problemArea .digit"
+        )
+        .forEach(
+            digit => {
+
+
+                if (
+                    digit.classList.contains(
+                        "selected"
+                    )
+                ) {
+
+                    digit.classList.remove(
+                        "selected"
+                    );
+
+
+                    digit.classList.add(
+                        "correct"
+                    );
+
+                }
+
+
+                digit.classList.add(
+                    "locked"
+                );
+
+            }
+        );
+
+}
+
+
+
+/* ========================================================= */
+/* REVEAL RESULT */
+/* ========================================================= */
+
+
+function revealResult() {
+
+
+    document.getElementById(
+        "progress1"
+    ).className =
+        "progress-box done";
+
+
+    document.getElementById(
+        "progress2"
+    ).className =
+        "progress-box active";
+
+
+    document.getElementById(
+        "stage2"
+    ).classList.remove(
+        "hidden"
+    );
+
+
+    renderResult();
+
+}
+
+
+
+/* ========================================================= */
+/* RENDER RESULT */
+/* ========================================================= */
+
+
+function renderResult() {
+
+
+    const area =
+        document.getElementById(
+            "resultArea"
+        );
+
+
+    area.innerHTML =
+        "";
+
+
+    if (
+        problem.operationType ===
+        "multdiv"
+    ) {
+
+
+        document.getElementById(
+            "stage2Title"
+        ).textContent =
+
+            "Step 2: Select the significant figures that should remain in the answer.";
+
+
+        document.getElementById(
+            "stage2Instructions"
+        ).textContent =
+
+            "The unrounded result is shown below. Select every digit that should be significant in the correctly rounded answer.";
+
+
+        area.appendChild(
+
+            createClickableNumber(
+
+                problem.resultDisplay,
+
+                "resultMulti"
+
+            )
+
+        );
+
+
+        document.getElementById(
+            "resultCounter"
+        ).classList.remove(
+            "hidden"
+        );
+
+
+        document.getElementById(
+            "resultCheckRow"
+        ).classList.remove(
+            "hidden"
+        );
+
+
+        updateResultCounter();
+
+    }
+
+
+    else {
+
+
+        document.getElementById(
+            "stage2Title"
+        ).textContent =
+
+            "Step 2: Select where the last significant digit should be in the answer.";
+
+
+        document.getElementById(
+            "stage2Instructions"
+        ).textContent =
+
+            "The unrounded result is shown below. Click the digit corresponding to the place where the correctly rounded answer must end.";
+
+
+        area.appendChild(
+
+            createClickableNumber(
+
+                problem.resultDisplay,
+
+                "resultAdd"
+
+            )
+
+        );
+
+
+        document.getElementById(
+            "resultCounter"
+        ).classList.add(
+            "hidden"
+        );
+
+
+        document.getElementById(
+            "resultCheckRow"
+        ).classList.add(
+            "hidden"
+        );
+
+    }
+
+}
+
+
+
+/* ========================================================= */
+/* MULT/DIV RESULT CLICK */
+/* ========================================================= */
+
+
+function handleResultMultiClick(
+    event
+) {
+
+
+    const cell =
+        event.currentTarget;
+
+
+    const index =
+        Number(
+            cell.dataset.index
+        );
+
+
+    if (
+        resultSelected.has(
+            index
+        )
+    ) {
+
+        resultSelected.delete(
+            index
+        );
+
+
+        cell.classList.remove(
+            "selected"
+        );
+
+    }
+
+
+    else {
+
+        resultSelected.add(
+            index
+        );
+
+
+        cell.classList.add(
+            "selected"
+        );
+
+    }
+
+
+    updateResultCounter();
+
+}
+
+
+
+/* ========================================================= */
+/* RESULT COUNTER */
+/* ========================================================= */
+
+
+function updateResultCounter() {
+
+
+    document.getElementById(
+        "resultCounter"
+    ).textContent =
+
+        "Selected significant figures: " +
+
+        resultSelected.size;
+
+}
+
+
+
+/* ========================================================= */
+/* CHECK MULT/DIV RESULT */
+/* ========================================================= */
+
+
+function checkResultSelection() {
+
+
+    const correct =
+
+        setsMatch(
+
+            resultSelected,
+
+            problem.resultCorrectIndexes
+
+        );
+
+
+    if (
+        correct
+    ) {
+
+
+        document
+            .querySelectorAll(
+                "#resultArea .digit"
+            )
+            .forEach(
+                digit => {
+
+
+                    if (
+                        digit.classList.contains(
+                            "selected"
+                        )
+                    ) {
+
+                        digit.classList.remove(
+                            "selected"
+                        );
+
+
+                        digit.classList.add(
+                            "correct"
+                        );
+
+                    }
+
+
+                    digit.classList.add(
+                        "locked"
+                    );
+
+                }
+            );
+
+
+        document.getElementById(
+            "stage2Feedback"
+        ).textContent =
+
+            "Correct. You identified the significant digits that must remain in the rounded answer.";
+
+
+        document.getElementById(
+            "stage2Feedback"
+        ).className =
+            "feedback correct-feedback";
+
+
+        revealAnswerBox();
+
+    }
+
+
+    else {
+
+
+        document.getElementById(
+            "stage2Feedback"
+        ).textContent =
+
+            "Not quite. Use the number of significant figures in the measurement with the fewest significant figures.";
+
+
+        document.getElementById(
+            "stage2Feedback"
+        ).className =
+            "feedback wrong-feedback";
+
+    }
+
+}
+
+
+
+/* ========================================================= */
+/* ADD/SUB RESULT CLICK */
+/* ========================================================= */
+
+
+function handleResultAddClick(
+    event
+) {
+
+
+    const cell =
+        event.currentTarget;
+
+
+    const place =
+
+        getPlaceForDisplayIndex(
+
+            problem.resultDisplay,
+
+            Number(
+                cell.dataset.index
+            )
+
+        );
+
+
+    if (
+        place ===
+        problem.limitingPlace
+    ) {
+
+
+        cell.classList.add(
+            "correct"
+        );
+
+
+        document
+            .querySelectorAll(
+                "#resultArea .digit"
+            )
+            .forEach(
+                digit => {
+
+                    digit.classList.add(
+                        "locked"
+                    );
+
+                }
+            );
+
+
+        document.getElementById(
+            "stage2Feedback"
+        ).textContent =
+
+            "Correct. The final answer must end at this place value.";
+
+
+        document.getElementById(
+            "stage2Feedback"
+        ).className =
+            "feedback correct-feedback";
+
+
+        revealAnswerBox();
+
+    }
+
+
+    else {
+
+
+        cell.classList.add(
+            "wrong"
+        );
+
+
+        document.getElementById(
+            "stage2Feedback"
+        ).textContent =
+
+            "Not quite. Choose the same place value as the input whose last significant digit lies furthest to the left.";
+
+
+        document.getElementById(
+            "stage2Feedback"
+        ).className =
+            "feedback wrong-feedback";
+
+    }
+
+}
+
+
+
+/* ========================================================= */
+/* GET PLACE FROM STRING INDEX */
+/* ========================================================= */
+
+
+function getPlaceForDisplayIndex(
+    display,
+    index
+) {
+
+
+    const decimal =
+        display.indexOf(".");
+
+
+    if (
+        decimal === -1
+    ) {
+
+
+        let digitsAfter =
+            0;
+
+
+        for (
+            let i =
+                index + 1;
+
+            i <
+                display.length;
+
+            i++
+        ) {
+
+            if (
+                /[0-9]/.test(
+                    display[i]
+                )
+            ) {
+
+                digitsAfter++;
+
+            }
+
+        }
+
+
+        return digitsAfter;
+
+    }
+
+
+    if (
+        index <
+        decimal
+    ) {
+
+
+        let count =
+            0;
+
+
+        for (
+            let i =
+                index + 1;
+
+            i <
+                decimal;
+
+            i++
+        ) {
+
+            if (
+                /[0-9]/.test(
+                    display[i]
+                )
+            ) {
+
+                count++;
+
+            }
+
+        }
+
+
+        return count;
+
+    }
+
+
+    let count =
+        0;
+
+
+    for (
+        let i =
+            decimal + 1;
+
+        i <= index;
+
+        i++
+    ) {
+
+        if (
+            /[0-9]/.test(
+                display[i]
+            )
+        ) {
+
+            count++;
+
+        }
+
+    }
+
+
+    return -count;
+
+}
+
+
+
+/* ========================================================= */
+/* REVEAL ANSWER BOX */
+/* ========================================================= */
+
+
+function revealAnswerBox() {
+
+
+    document.getElementById(
+        "progress2"
+    ).className =
+        "progress-box done";
+
+
+    document.getElementById(
+        "progress3"
+    ).className =
+        "progress-box active";
+
+
+    document.getElementById(
+        "stage3"
+    ).classList.remove(
+        "hidden"
+    );
+
+
+    document.getElementById(
+        "answerInput"
+    ).focus();
+
+}
+
+
+
+/* ========================================================= */
+/* STUDENT ANSWER SIG FIG COUNT */
+/* ========================================================= */
+
+
+function countStudentAnswerSigFigs(
+    input
+) {
+
+
+    let text =
+        input
+            .trim()
+            .replace(
+                /,/g,
+                ""
+            );
+
+
+    if (
+        /e/i.test(text)
+    ) {
+
+
+        let mantissa =
+            text.split(/e/i)[0];
+
+
+        if (
+            mantissa.startsWith("+")
+            ||
+            mantissa.startsWith("-")
+        ) {
+
+            mantissa =
+                mantissa.slice(1);
+
+        }
+
+
+        return countSignificantFigures(
+            mantissa
+        );
+
+    }
+
+
+    if (
+        text.startsWith("+")
+        ||
+        text.startsWith("-")
+    ) {
+
+        text =
+            text.slice(1);
+
+    }
+
+
+    return countSignificantFigures(
+        text
+    );
+
+}
+
+
+
+/* ========================================================= */
+/* LOST PLACE VALUE DETECTOR */
+/* ========================================================= */
+
+
+function appearsToHaveLostPlaceValue(
+    studentValue,
+    correctValue
+) {
+
+
+    const studentAbs =
+        Math.abs(
+            studentValue
+        );
+
+
+    const correctAbs =
+        Math.abs(
+            correctValue
+        );
+
+
+    if (
+        studentAbs === 0
+        ||
+        correctAbs === 0
+    ) {
+
+        return false;
+
+    }
+
+
+    const ratio =
+
+        correctAbs /
+        studentAbs;
+
+
+    if (
+        ratio <= 1
+    ) {
+
+        return false;
+
+    }
+
+
+    const exponent =
+        Math.log10(
+            ratio
+        );
+
+
+    return (
+
+        Math.round(
+            exponent
+        ) >= 1
+
+        &&
+
+        Math.abs(
+
+            exponent -
+            Math.round(
+                exponent
+            )
+
+        ) < 1e-10
+
+    );
+
+}
+
+
+
+/* ========================================================= */
+/* CHECK FINAL ANSWER */
+/* ========================================================= */
+
+
+function checkFinalAnswer() {
+
+
+    const raw =
+
+        document.getElementById(
+            "answerInput"
+        ).value.trim();
+
+
+    if (
+        raw === ""
+    ) {
+
+        showFinalError(
+            "Enter an answer first."
+        );
+
+
+        return;
+
+    }
+
+
+    const numericValue =
+
+        Number(
+
+            raw.replace(
+                /,/g,
+                ""
+            )
+
+        );
+
+
+    if (
+        Number.isNaN(
+            numericValue
+        )
+    ) {
+
+        showFinalError(
+
+            "Please enter a valid numerical value."
+
+        );
+
+
+        return;
+
+    }
+
+
+    const correctValue =
+        Number(
+            problem.roundedAnswer
+        );
+
+
+    const tolerance =
+
+        Math.max(
+
+            Math.abs(
+                correctValue
+            ) *
+            1e-12,
+
+            1e-15
+
+        );
+
+
+    if (
+
+        Math.abs(
+
+            numericValue -
+            correctValue
+
+        ) > tolerance
+
+    ) {
+
+
+        if (
+
+            appearsToHaveLostPlaceValue(
+
+                numericValue,
+
+                correctValue
+
+            )
+
+        ) {
+
+            showFinalError(
+
+                "Your retained digits may be correct, but the magnitude of the number has changed. Rounding changes precision, not place value. Keep placeholder zeros when they are required. For example, 1530 rounded to 2 significant figures is 1500, not 15."
+
+            );
+
+
+            return;
+
+        }
+
+
+        showFinalError(
+
+            "That is not the correctly rounded numerical value. Try again."
+
+        );
+
+
+        return;
+
+    }
+
+
+    /*
+    For multiplication and division,
+    also verify written significant figures.
+    */
+
+
+    if (
+        problem.operationType ===
+        "multdiv"
+    ) {
+
+
+        const studentSigFigs =
+
+            countStudentAnswerSigFigs(
+                raw
+            );
+
+
+        if (
+
+            studentSigFigs !==
+            problem.limitingSigFigs
+
+        ) {
+
+            showFinalError(
+
+                "The numerical value is correct, but it is not written with the correct number of significant figures."
+
+            );
+
+
+            return;
+
+        }
+
+    }
+
+
+    /*
+    For addition/subtraction,
+    preserve required decimal places.
+    */
+
+
+    if (
+
+        problem.operationType ===
+        "addsub"
+
+        &&
+
+        problem.limitingPlace < 0
+
+    ) {
+
+
+        const requiredDecimals =
+
+            -problem.limitingPlace;
+
+
+        const ordinary =
+            raw.replace(
+                /,/g,
+                ""
+            );
+
+
+        if (
+            /e/i.test(
+                ordinary
+            )
+        ) {
+
+            showFinalError(
+
+                "Write this answer in ordinary decimal notation so that its precision is clear."
+
+            );
+
+
+            return;
+
+        }
+
+
+        const pieces =
+            ordinary.split(".");
+
+
+        if (
+
+            pieces.length !== 2
+
+            ||
+
+            pieces[1].length !==
+            requiredDecimals
+
+        ) {
+
+            showFinalError(
+
+                "The numerical value is correct, but the written precision is not. Include the required decimal places and trailing zeros."
+
+            );
+
+
+            return;
+
+        }
+
+    }
+
+
+    document.getElementById(
+        "finalFeedback"
+    ).textContent =
+        "Correct!";
+
+
+    document.getElementById(
+        "finalFeedback"
+    ).className =
+        "result-message final-correct";
+
+
+    document.getElementById(
+        "progress3"
+    ).className =
+        "progress-box done";
+
+
+    showExplanation();
+
+}
+
+
+
+/* ========================================================= */
+/* FINAL ERROR */
+/* ========================================================= */
+
+
+function showFinalError(
+    message
+) {
+
+
+    document.getElementById(
+        "finalFeedback"
+    ).textContent =
+        message;
+
+
+    document.getElementById(
+        "finalFeedback"
+    ).className =
+        "result-message final-wrong";
+
+}
+
+
+
+/* ========================================================= */
+/* PLACE NAME */
+/* ========================================================= */
+
+
+function getPlaceName(
+    place
+) {
+
+
+    const names = {
+
+        5:
+            "hundred-thousands place",
+
+        4:
+            "ten-thousands place",
+
+        3:
+            "thousands place",
+
+        2:
+            "hundreds place",
+
+        1:
+            "tens place",
+
+        0:
+            "ones place",
+
+        "-1":
+            "tenths place",
+
+        "-2":
+            "hundredths place",
+
+        "-3":
+            "thousandths place",
+
+        "-4":
+            "ten-thousandths place",
+
+        "-5":
+            "hundred-thousandths place",
+
+        "-6":
+            "millionths place",
+
+        "-7":
+            "ten-millionths place",
+
+        "-8":
+            "hundred-millionths place",
+
+        "-9":
+            "billionths place",
+
+        "-10":
+            "ten-billionths place"
+
+    };
+
+
+    if (
+        Object.prototype.hasOwnProperty.call(
+            names,
+            place
+        )
+    ) {
+
+        return names[place];
+
+    }
+
+
+    return "selected place";
+
+}
+
+
+
+/* ========================================================= */
+/* EXPLANATION */
+/* ========================================================= */
+
+
+function showExplanation() {
+
+
+    const explanation =
+        document.getElementById(
+            "explanation"
+        );
+
+
+    if (
+        problem.operationType ===
+        "multdiv"
+    ) {
+
+
+        explanation.innerHTML =
+
+            "<strong>Why?</strong><br><br>" +
+
+            problem.first.display +
+
+            " contains <strong>" +
+
+            problem.first.sigFigs +
+
+            " significant figures</strong>.<br><br>" +
+
+            problem.second.display +
+
+            " contains <strong>" +
+
+            problem.second.sigFigs +
+
+            " significant figures</strong>.<br><br>" +
+
+            "For multiplication and division, the answer is limited to <strong>" +
+
+            problem.limitingSigFigs +
+
+            " significant figures</strong>." +
+
+            "<br><br>" +
+
+            "Unrounded result: <strong>" +
+
+            problem.resultDisplay +
+
+            "</strong><br>" +
+
+            "Final answer: <strong>" +
+
+            problem.roundedAnswer +
+
+            "</strong>";
+
+    }
+
+
+    else {
+
+
+        explanation.innerHTML =
+
+            "<strong>Why?</strong><br><br>" +
+
+            problem.first.display +
+
+            " has its last significant digit in the <strong>" +
+
+            getPlaceName(
+                problem.first.lastSigPlace
+            ) +
+
+            "</strong>.<br><br>" +
+
+            problem.second.display +
+
+            " has its last significant digit in the <strong>" +
+
+            getPlaceName(
+                problem.second.lastSigPlace
+            ) +
+
+            "</strong>.<br><br>" +
+
+            "For addition and subtraction, the answer is limited by the last significant digit furthest to the left, which is the <strong>" +
+
+            getPlaceName(
+                problem.limitingPlace
+            ) +
+
+            "</strong>." +
+
+            "<br><br>" +
+
+            "Unrounded result: <strong>" +
+
+            problem.resultDisplay +
+
+            "</strong><br>" +
+
+            "Final answer: <strong>" +
+
+            problem.roundedAnswer +
+
+            "</strong>";
+
+    }
+
+
+    explanation.classList.remove(
+        "hidden"
+    );
+
+}
+
+
+
+/* ========================================================= */
+/* ENTER NEW VALUES */
+/* ========================================================= */
+
+
+function enterNewValues() {
+
+
+    document.getElementById(
+        "practiceArea"
+    ).classList.add(
+        "hidden"
+    );
+
+
+    document.getElementById(
+        "value1Input"
+    ).focus();
+
+}
+
+
+
+/* ========================================================= */
+/* BUTTON EVENTS */
+/* ========================================================= */
+
+
+document
+    .getElementById(
+        "startButton"
+    )
+    .addEventListener(
+
+        "click",
+
+        startProblem
+
+    );
+
+
+document
+    .getElementById(
+        "checkInputsButton"
+    )
+    .addEventListener(
+
+        "click",
+
+        checkInputSelections
+
+    );
+
+
+document
+    .getElementById(
+        "checkResultButton"
+    )
+    .addEventListener(
+
+        "click",
+
+        checkResultSelection
+
+    );
+
+
+document
+    .getElementById(
+        "checkAnswerButton"
+    )
+    .addEventListener(
+
+        "click",
+
+        checkFinalAnswer
+
+    );
+
+
+document
+    .getElementById(
+        "newValuesButton"
+    )
+    .addEventListener(
+
+        "click",
+
+        enterNewValues
+
+    );
+
+
+document
+    .getElementById(
+        "answerInput"
+    )
+    .addEventListener(
+
+        "keydown",
+
+        function(event) {
+
+            if (
+                event.key === "Enter"
+            ) {
+
+                checkFinalAnswer();
+
+            }
+
+        }
+
+    );
+
+
+document
+    .getElementById(
+        "value2Input"
+    )
+    .addEventListener(
+
+        "keydown",
+
+        function(event) {
+
+            if (
+                event.key === "Enter"
+            ) {
+
+                startProblem();
+
+            }
+
+        }
+
+    );
+
+
+</script>
+
+
+</body>
+
+</html>
