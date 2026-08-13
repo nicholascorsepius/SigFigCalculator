@@ -946,31 +946,9 @@ let resultSelected =
     new Set();
 
 
-let operand1Correct =
-    false;
-
-
-let operand2Correct =
-    false;
-
 
 /* ========================================================= */
 /* VALIDATE USER NUMBER */
-/*
-Ordinary decimal notation only.
-
-Examples accepted:
-
-12
-12.0
-0.00450
-5600
-.00450
-
-Scientific notation is excluded because
-the clickable exponent would require a
-different significant-figure interface.
-*/
 /* ========================================================= */
 
 
@@ -991,14 +969,6 @@ function isValidMeasurement(text) {
 
 /* ========================================================= */
 /* NORMALIZE DISPLAY */
-/*
-Preserve all meaningful typed zeros.
-
-Only:
-
-+ sign removed
-.45 changed to 0.45
-*/
 /* ========================================================= */
 
 
@@ -1051,20 +1021,6 @@ function normalizeMeasurement(
 
 /* ========================================================= */
 /* SIGNIFICANT DIGIT INDEXES */
-/*
-Rules:
-
-All nonzero digits significant.
-
-Leading zeros not significant.
-
-Captive zeros significant.
-
-Trailing zeros after decimal significant.
-
-Trailing zeros in whole number without
-decimal are not significant.
-*/
 /* ========================================================= */
 
 
@@ -1379,7 +1335,16 @@ function getLastSignificantPlace(
 
 
 /* ========================================================= */
-/* ROUND TO PLACE */
+/* ROUND TO PLACE - CORRECTED */
+/*
+This version avoids floating-point rounding
+errors such as:
+
+45.3 + 8.25 = 53.55
+
+53.55 rounded to the tenths place must
+correctly become 53.6 rather than 53.5.
+*/
 /* ========================================================= */
 
 
@@ -1389,24 +1354,125 @@ function roundToPlace(
 ) {
 
 
-    const factor =
-        Math.pow(
-            10,
-            place
+    let scaledValue;
+    let scale;
+
+
+    if (
+        place < 0
+    ) {
+
+
+        /*
+        Decimal places:
+
+        tenths     -> multiply by 10
+        hundredths -> multiply by 100
+        */
+
+
+        scale =
+            Math.pow(
+                10,
+                -place
+            );
+
+
+        scaledValue =
+            value * scale;
+
+
+        const roundedScaled =
+
+            Math.sign(
+                scaledValue
+            )
+
+            *
+
+            Math.floor(
+
+                Math.abs(
+                    scaledValue
+                )
+
+                +
+
+                0.5
+
+                +
+
+                1e-10
+
+            );
+
+
+        return (
+
+            roundedScaled /
+            scale
+
         );
 
+    }
 
-    return (
 
-        Math.round(
-            value / factor
-        )
+    else {
 
-        *
 
-        factor
+        /*
+        Whole-number places:
 
-    );
+        ones     -> divide by 1
+        tens     -> divide by 10
+        hundreds -> divide by 100
+        */
+
+
+        scale =
+            Math.pow(
+                10,
+                place
+            );
+
+
+        scaledValue =
+            value / scale;
+
+
+        const roundedScaled =
+
+            Math.sign(
+                scaledValue
+            )
+
+            *
+
+            Math.floor(
+
+                Math.abs(
+                    scaledValue
+                )
+
+                +
+
+                0.5
+
+                +
+
+                1e-10
+
+            );
+
+
+        return (
+
+            roundedScaled *
+            scale
+
+        );
+
+    }
 
 }
 
@@ -2107,14 +2173,6 @@ function startProblem() {
         new Set();
 
 
-    operand1Correct =
-        false;
-
-
-    operand2Correct =
-        false;
-
-
     resetPractice();
 
 
@@ -2179,15 +2237,33 @@ function resetPractice() {
 
 
     document.getElementById(
+        "stage1Feedback"
+    ).className =
+        "feedback";
+
+
+    document.getElementById(
         "stage2Feedback"
     ).textContent =
         "";
 
 
     document.getElementById(
+        "stage2Feedback"
+    ).className =
+        "feedback";
+
+
+    document.getElementById(
         "finalFeedback"
     ).textContent =
         "";
+
+
+    document.getElementById(
+        "finalFeedback"
+    ).className =
+        "result-message";
 
 
     document.getElementById(
@@ -2801,6 +2877,11 @@ function handleMultiInputClick(
     }
 
 
+    cell.classList.remove(
+        "wrong"
+    );
+
+
     updateInputCounters();
 
 }
@@ -2857,6 +2938,10 @@ function handleAddInputClick(
 
                 digit.classList.remove(
                     "selected"
+                );
+
+                digit.classList.remove(
+                    "wrong"
                 );
 
             }
@@ -3397,6 +3482,17 @@ function handleResultMultiClick(
         event.currentTarget;
 
 
+    if (
+        cell.classList.contains(
+            "locked"
+        )
+    ) {
+
+        return;
+
+    }
+
+
     const index =
         Number(
             cell.dataset.index
@@ -3433,6 +3529,11 @@ function handleResultMultiClick(
         );
 
     }
+
+
+    cell.classList.remove(
+        "wrong"
+    );
 
 
     updateResultCounter();
@@ -3570,6 +3671,32 @@ function handleResultAddClick(
 
     const cell =
         event.currentTarget;
+
+
+    if (
+        cell.classList.contains(
+            "locked"
+        )
+    ) {
+
+        return;
+
+    }
+
+
+    document
+        .querySelectorAll(
+            "#resultArea .digit"
+        )
+        .forEach(
+            digit => {
+
+                digit.classList.remove(
+                    "wrong"
+                );
+
+            }
+        );
 
 
     const place =
@@ -4261,6 +4388,9 @@ function getPlaceName(
 
 
     const names = {
+
+        6:
+            "millions place",
 
         5:
             "hundred-thousands place",
